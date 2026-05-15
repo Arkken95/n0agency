@@ -1,0 +1,8 @@
+create table if not exists business_profiles(id uuid primary key, user_id uuid not null, business_name text not null, business_model text not null, website_url text, priority_goals jsonb not null default '[]'::jsonb, created_at timestamptz default now(), updated_at timestamptz default now());
+create table if not exists modules(id uuid primary key, key text unique not null, title text not null, required_plan text not null default 'free', is_active boolean default true, created_at timestamptz default now());
+create table if not exists missions(id uuid primary key, module_id uuid references modules(id), title text not null, mission_type text not null, priority_order int not null, required_plan text not null default 'free', is_active boolean default true);
+create table if not exists user_mission_progress(id uuid primary key, user_id uuid not null, mission_id uuid references missions(id), status text not null default 'locked', created_at timestamptz default now());
+create table if not exists prompt_templates(id uuid primary key, key text unique not null, created_at timestamptz default now());
+create table if not exists prompt_template_versions(id uuid primary key, prompt_template_id uuid references prompt_templates(id), version int not null, template text not null, is_published boolean default false, created_at timestamptz default now());
+create table if not exists ai_generation_jobs(id uuid primary key, user_id uuid not null, module_key text not null, status text not null, raw_response jsonb, created_at timestamptz default now());
+create table if not exists mission_outputs(id uuid primary key, user_id uuid not null, mission_key text not null, payload jsonb not null, created_at timestamptz default now());
